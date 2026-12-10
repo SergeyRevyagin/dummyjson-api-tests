@@ -1,0 +1,19 @@
+{
+  "name": "dummyjson-api-tests",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Автотесты API товаров и авторизации dummyjson.com на Playwright",
+  "scripts": {
+    "test": "playwright test",
+    "test:auth": "playwright test tests/auth",
+    "test:products": "playwright test tests/products",
+    "report": "playwright show-report",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.6.0",
+    "zod": "^3.23.8"
+  }
+}
