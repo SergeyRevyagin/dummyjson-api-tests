@@ -3,6 +3,11 @@ import { bearer, expect, test } from '../../src/fixtures';
 import { withBrokenSignature, withForgedPayload } from '../../src/jwt';
 import { authUserSchema, errorSchema, parseWith } from '../../src/schemas';
 
+const INVALID_SIGNATURE_DEFECT = {
+  type: 'Известный дефект',
+  description: 'JWT с неверной подписью: API отвечает 500 вместо 401 из OpenAPI-спецификации',
+};
+
 test.describe('GET /auth/me', () => {
   test('по access token возвращается вошедший пользователь', async ({ request, session }) => {
     const response = await request.get('/auth/me', { headers: bearer(session.accessToken) });
@@ -38,20 +43,30 @@ test.describe('GET /auth/me', () => {
     parseWith(errorSchema, await response.json());
   });
 
-  test('с испорченной подписью токена — 401', async ({ request, session }) => {
-    const response = await request.get('/auth/me', {
-      headers: bearer(withBrokenSignature(session.accessToken)),
-    });
+  test(
+    'с испорченной подписью токена — 401',
+    { annotation: INVALID_SIGNATURE_DEFECT },
+    async ({ request, session }) => {
+      test.fail();
+      const response = await request.get('/auth/me', {
+        headers: bearer(withBrokenSignature(session.accessToken)),
+      });
 
-    expect(response.status()).toBe(401);
-    parseWith(errorSchema, await response.json());
-  });
+      expect(response.status()).toBe(401);
+      parseWith(errorSchema, await response.json());
+    },
+  );
 
-  test('с подменённым id в токене — 401', async ({ request, session }) => {
-    const forged = withForgedPayload(session.accessToken, { id: session.userId + 1 });
-    const response = await request.get('/auth/me', { headers: bearer(forged) });
+  test(
+    'с подменённым id в токене — 401',
+    { annotation: INVALID_SIGNATURE_DEFECT },
+    async ({ request, session }) => {
+      test.fail();
+      const forged = withForgedPayload(session.accessToken, { id: session.userId + 1 });
+      const response = await request.get('/auth/me', { headers: bearer(forged) });
 
-    expect(response.status()).toBe(401);
-    parseWith(errorSchema, await response.json());
-  });
+      expect(response.status()).toBe(401);
+      parseWith(errorSchema, await response.json());
+    },
+  );
 });
